@@ -48,8 +48,22 @@ LFF-Net consists of four main components:
    Reduces computational complexity by separating spatial filtering and channel mixing.
 
 <p align="center">
-  <img src="images/Fig.1.jpg" width="900">
+  <img src="images/Fig.1.png" width="900" alt="LFF-Net architecture and feature fusion modules">
+  <br><em>LFF-Net architecture and feature fusion modules</em>
 </p>
+
+<details>
+<summary>Backbone and fusion details</summary>
+
+<p align="center">
+  <img src="images/Fig.2.jpg" width="900" alt="FFNet backbone, partial convolution and FastFusion block">
+  <br><em>FFNet backbone, partial convolution and FastFusion block</em>
+</p>
+<p align="center">
+  <img src="images/Fig.4_5.png" width="900" alt="Bidirectional feature pyramid and depthwise separable convolution">
+  <br><em>Bidirectional feature pyramid and depthwise separable convolution</em>
+</p>
+</details>
 
 ---
 
@@ -65,6 +79,37 @@ LFF-Net consists of four main components:
 
 > **Note:** GPU FPS values were measured on the workstation GPU platform. Onboard deployment FPS was evaluated separately on the Raspberry Pi 5-based FPV drone platform.
 
+### Qualitative Results
+
+LFF-Net and YOLOv13s were trained and evaluated separately for each image condition. These comparisons do not measure transfer from RGB training to unseen nighttime scenes.
+
+<details>
+<summary>UAV-SOD</summary>
+
+<p align="center">
+  <img src="images/Fig.7.jpg" width="900" alt="UAV-SOD detections on RGB, grayscale and synthetic night-vision images">
+  <br><em>UAV-SOD detections on RGB, grayscale and synthetic night-vision images</em>
+</p>
+</details>
+
+<details>
+<summary>VisDrone2019</summary>
+
+<p align="center">
+  <img src="images/Fig.8.jpg" width="900" alt="VisDrone2019 detections on RGB, grayscale and synthetic night-vision images">
+  <br><em>VisDrone2019 detections on RGB, grayscale and synthetic night-vision images</em>
+</p>
+</details>
+
+<details>
+<summary>DOTA-v1.5</summary>
+
+<p align="center">
+  <img src="images/Fig.9.jpg" width="900" alt="DOTA-v1.5 detections on RGB, grayscale and synthetic night-vision images">
+  <br><em>DOTA-v1.5 detections on RGB, grayscale and synthetic night-vision images</em>
+</p>
+</details>
+
 ### Onboard Deployment Result
 
 | Platform | Camera | Inference Mode | FPS |
@@ -73,7 +118,18 @@ LFF-Net consists of four main components:
 
 ---
 
+<p align="center">
+  <img src="images/Fig.6.jpg" width="900" alt="FPV drone hardware and operating states">
+  <br><em>FPV drone hardware and operating states</em>
+</p>
+<p align="center">
+  <img src="images/Fig.10.jpg" width="900" alt="Onboard detections with successful examples in green and missed objects in red">
+  <br><em>Onboard detections with successful examples in green and missed objects in red</em>
+</p>
+
 ## Installation
+
+> All commands and filenames below are planned examples pending the code release.
 
 > The complete code will be released after paper acceptance. The following installation instructions are prepared for the official code release.
 
@@ -89,8 +145,8 @@ cd LFF-Net
 Using Conda:
 
 ```bash
-conda create -n litefpv_sod python=3.8 -y
-conda activate litefpv_sod
+conda create -n lff_net python=3.8 -y
+conda activate lff_net
 ```
 
 ### 3. Install dependencies
@@ -152,14 +208,14 @@ datasets/
         └── val/
 ```
 
-### Data_preprocessing<br>
+### Data Preprocessing
 
-Raw data must be preprocessed before being fed into the network for training or testing. First, image preprocessing methods such as brightness correction and image filtering are applied to selected sample images to improve dataset quality. Then, the annotation software **LabelImg** is used to draw ground-truth bounding boxes for all object instances in the images. The annotations are saved in YOLO-compatible text format for detector training and evaluation.
+Use the dataset annotations to generate YOLO-format labels. Preserve the original train and validation splits. For custom annotations, LabelImg is optional.
 
 Visit this link to download LabelImg:  
 https://github.com/HumanSignal/labelImg
 
-### Data_Download<br>
+### Dataset Download
 
 Visit this link to download the dataset:  
 https://github.com/dhuvisionlab/SOD-Dataset
@@ -181,19 +237,19 @@ python tools/convert_dota_to_yolo.py   --src datasets/DOTA-v1.5/original_annotat
 ### Train on UAV-SOD
 
 ```bash
-python tools/train.py   --config configs/train/train_uav_sod.yaml   --data configs/data/uav_sod.yaml   --model configs/model/litefpv_sod.yaml
+python tools/train.py   --config configs/train/train_uav_sod.yaml   --data configs/data/uav_sod.yaml   --model configs/model/lff_net.yaml
 ```
 
 ### Train on VisDrone2019
 
 ```bash
-python tools/train.py   --config configs/train/train_visdrone.yaml   --data configs/data/visdrone2019.yaml   --model configs/model/litefpv_sod.yaml
+python tools/train.py   --config configs/train/train_visdrone.yaml   --data configs/data/visdrone2019.yaml   --model configs/model/lff_net.yaml
 ```
 
 ### Train on DOTA-v1.5
 
 ```bash
-python tools/train.py   --config configs/train/train_dota.yaml   --data configs/data/dota_v15.yaml   --model configs/model/litefpv_sod.yaml
+python tools/train.py   --config configs/train/train_dota.yaml   --data configs/data/dota_v15.yaml   --model configs/model/lff_net.yaml
 ```
 
 ---
@@ -205,19 +261,19 @@ python tools/train.py   --config configs/train/train_dota.yaml   --data configs/
 ### Evaluate on UAV-SOD
 
 ```bash
-python tools/val.py   --weights weights/litefpv_sod_uav_sod.pt   --data configs/data/uav_sod.yaml   --img 640
+python tools/val.py   --weights weights/lff_net_uav_sod.pt   --data configs/data/uav_sod.yaml   --img 640
 ```
 
 ### Evaluate on VisDrone2019
 
 ```bash
-python tools/val.py   --weights weights/litefpv_sod_visdrone.pt   --data configs/data/visdrone2019.yaml   --img 640
+python tools/val.py   --weights weights/lff_net_visdrone.pt   --data configs/data/visdrone2019.yaml   --img 640
 ```
 
 ### Evaluate on DOTA-v1.5
 
 ```bash
-python tools/val.py   --weights weights/litefpv_sod_dota.pt   --data configs/data/dota_v15.yaml   --img 640
+python tools/val.py   --weights weights/lff_net_dota.pt   --data configs/data/dota_v15.yaml   --img 640
 ```
 
 ---
@@ -240,14 +296,14 @@ python tools/make_grayscale_dataset.py   --src datasets/UAV-SOD/images   --dst d
 python tools/make_night_vision_dataset.py   --src datasets/UAV-SOD/images   --dst datasets/UAV-SOD-NightVision/images
 ```
 
-### Evaluate robustness
+### Evaluate an RGB checkpoint across conditions (additional experiment)
 
 ```bash
-python tools/val.py   --weights weights/litefpv_sod_uav_sod.pt   --data configs/data/uav_sod_grayscale.yaml   --img 640
+python tools/val.py   --weights weights/lff_net_uav_sod.pt   --data configs/data/uav_sod_grayscale.yaml   --img 640
 ```
 
 ```bash
-python tools/val.py   --weights weights/litefpv_sod_uav_sod.pt   --data configs/data/uav_sod_nightvision.yaml   --img 640
+python tools/val.py   --weights weights/lff_net_uav_sod.pt   --data configs/data/uav_sod_nightvision.yaml   --img 640
 ```
 
 ---
@@ -259,13 +315,13 @@ python tools/val.py   --weights weights/litefpv_sod_uav_sod.pt   --data configs/
 ### Image inference
 
 ```bash
-python tools/infer_image.py   --weights weights/litefpv_sod_uav_sod.pt   --source assets/demo.jpg   --img 640   --conf 0.25
+python tools/infer_image.py   --weights weights/lff_net_uav_sod.pt   --source assets/demo.jpg   --img 640   --conf 0.25
 ```
 
 ### Video inference
 
 ```bash
-python tools/infer_video.py   --weights weights/litefpv_sod_uav_sod.pt   --source assets/demo.mp4   --img 640   --conf 0.25
+python tools/infer_video.py   --weights weights/lff_net_uav_sod.pt   --source assets/demo.mp4   --img 640   --conf 0.25
 ```
 
 ---
@@ -275,7 +331,7 @@ python tools/infer_video.py   --weights weights/litefpv_sod_uav_sod.pt   --sourc
 To measure FLOPs, parameters, inference time, and FPS:
 
 ```bash
-python tools/profile_model.py   --weights weights/litefpv_sod_uav_sod.pt   --img 640   --device 0
+python tools/profile_model.py   --weights weights/lff_net_uav_sod.pt   --img 640   --device 0
 ```
 
 ---
@@ -296,13 +352,13 @@ bash install_rpi.sh
 ### Run real-time camera inference
 
 ```bash
-python deployment/raspberry_pi/camera_inference.py   --weights weights/litefpv_sod_rpi.pt   --camera 0   --img 640   --conf 0.25
+python deployment/raspberry_pi/camera_inference.py   --weights weights/lff_net_rpi.pt   --camera 0   --img 640   --conf 0.25
 ```
 
 ### FPS test
 
 ```bash
-python deployment/raspberry_pi/fps_test.py   --weights weights/litefpv_sod_rpi.pt   --camera 0
+python deployment/raspberry_pi/fps_test.py   --weights weights/lff_net_rpi.pt   --camera 0
 ```
 
 ---
@@ -335,7 +391,7 @@ LFF-Net/
 ├── deployment/
 │   └── raspberry_pi/
 ├── docs/
-├── litefpv_sod/
+├── lff_net/
 │   ├── data/
 │   ├── engine/
 │   ├── models/
@@ -357,12 +413,14 @@ LFF-Net/
 If this work is useful for your research, please cite our paper:
 
 ```bibtex
-@misc{jobaer2026litefpvsod,
-  title        = {{LFF-Net}: A Lightweight Feature Fusion Network for Real-Time Small-Object Detection},
-  author       = {Jobaer, Sayed and Muzahid, A. A. M. and Hussain, and Ahmed, Foysal and Tang, Xue-song and Gan, Yuan and Bai, Xiaoshan and Habib, Tushar MD Ahasan and Ahmed, Kh Shaikh and Shaha, Rony and Das, Sayekat Kumar and Han, Hua and Sohel, Ferdous},
-  year         = {2026},
-  note         = {Preprint},
-  url          = {https://github.com/dhuvisionlab/LFF-Net}
+@misc{jobaer2026lffnet,
+  title  = {{LFF-Net}: A Lightweight Feature Fusion Network for Real-Time Small-Object Detection},
+  author = {Jobaer, Sayed and Muzahid, A. A. M. and Ahmed, Foysal and
+            Gan, Yuan and Habib, Tushar MD Ahasan and Ahmed, Kh Shaikh and
+            Shaha, Rony and Han, Hua and Sohel, Ferdous},
+  year   = {2026},
+  note   = {Preprint},
+  url    = {https://github.com/dhuvisionlab/LFF-Net}
 }
 ```
 
