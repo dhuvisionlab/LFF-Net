@@ -123,7 +123,7 @@ LFF-Net and YOLOv13s were trained and evaluated separately for each image condit
   <br><em>FPV drone hardware and operating states</em>
 </p>
 <p align="center">
-  <img src="images/Fig.10.jpg" width="900" alt="Onboard detections with successful examples in green and missed objects in red">
+  <img src="images/Fig.7.jpg" width="900" alt="Onboard detections with successful examples in green and missed objects in red">
   <br><em>Onboard detections with successful examples in green and missed objects in red</em>
 </p>
 
